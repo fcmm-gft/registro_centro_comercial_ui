@@ -48,10 +48,16 @@
             <li>
               <span class="menu-title">Ingresos</span>
               <ul class="submenu">
-                <li @click="selectMenu('registro-ingresos')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('registro-ingresos') }"
+                  @click="selectMenu('registro-ingresos')"
+                >
                   <i class="icon">💰</i> Registro de Ingresos
                 </li>
-                <li @click="selectMenu('cierre-mes')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('cierre-mes') }"
+                  @click="selectMenu('cierre-mes')"
+                >
                   <i class="icon">🔒</i> Cierre del Mes
                 </li>
               </ul>
@@ -61,7 +67,10 @@
             <li>
               <span class="menu-title">Consultas y Reportes</span>
               <ul class="submenu">
-                <li @click="selectMenu('reporte-facturacion')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('reporte-facturacion') }"
+                  @click="selectMenu('reporte-facturacion')"
+                >
                   <i class="icon">📊</i> Reporte de Facturación
                 </li>
               </ul>
@@ -72,22 +81,34 @@
               <span class="menu-title">Administración</span>
               <ul class="submenu">
                 <!-- i. Registro de Propietario del Sistema (antes Registro de Administradores) -->
-                <li @click="selectMenu('registro-administradores')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('registro-administradores') }"
+                  @click="selectMenu('registro-administradores')"
+                >
                   <i class="icon">👤</i> Registro de Propietario del Sistema
                 </li>
 
                 <!-- ii. Registro de un Centro Comercial -->
-                <li @click="selectMenu('registro-centro-comercial')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('registro-centro-comercial') }"
+                  @click="selectMenu('registro-centro-comercial')"
+                >
                   <i class="icon">🏢</i> Registro de un Centro Comercial
                 </li>
 
                 <!-- iii. Registro de Locatarios -->
-                <li @click="showLocatariosForm">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('registro-locatarios') }"
+                  @click="showLocatariosForm"
+                >
                   <i class="icon">🏪</i> Registro de Locatarios
                 </li>
 
                 <!-- iv. Registro de Usuario -->
-                <li @click="selectMenu('registro-usuario')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('registro-usuario') }"
+                  @click="selectMenu('registro-usuario')"
+                >
                   <i class="icon">👥</i> Registro de Usuario
                 </li>
               </ul>
@@ -97,23 +118,38 @@
             <li>
               <span class="menu-title">Parametrización del Sistema</span>
               <ul class="submenu">
-                <li @click="selectMenu('parametros-venta')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('parametros-venta') }"
+                  @click="selectMenu('parametros-venta')"
+                >
                   <i class="icon">🧾</i> Parámetros de Venta
                 </li>
-                <li @click="selectMenu('parametros-seguridad')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('parametros-seguridad') }"
+                  @click="selectMenu('parametros-seguridad')"
+                >
                   <i class="icon">🔐</i> Parámetros de Seguridad
                 </li>
-                <li @click="selectMenu('parametros-grupo')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('parametros-grupo') }"
+                  @click="selectMenu('parametros-grupo')"
+                >
                   <i class="icon">👥</i> Parámetros del Grupo
                 </li>
-                <li @click="selectMenu('parametros-centro-comercial')">
+                <li
+                  :class="{ 'menu-item-disabled': !puedeAccederOpcion('parametros-centro-comercial') }"
+                  @click="selectMenu('parametros-centro-comercial')"
+                >
                   <i class="icon">🏬</i> Parámetros del Centro Comercial
                 </li>
               </ul>
             </li>
                   
             <!-- SALIR -->
-            <li @click="confirmarSalir" class="menu-salir">
+            <li
+              :class="['menu-salir', { 'menu-item-disabled': !puedeAccederOpcion('salir') }]"
+              @click="confirmarSalir"
+            >
               <i class="icon">🚪</i> Salir
             </li>
           </ul>
@@ -157,10 +193,19 @@
                 </div>
                 <div class="input-group">
                   <label>Nombre de la Marca</label>
-                  <input 
-                    v-model="locatario.nombreMarca" 
-                    maxlength="30" 
-                  />
+                  <select v-model="locatario.nombreMarca" :disabled="cargandoMarcas">
+                    <option value="">Seleccionar...</option>
+                    <option v-if="cargandoMarcas" disabled value="">
+                      Cargando marcas...
+                    </option>
+                    <option
+                      v-for="marca in marcas"
+                      :key="marca._id"
+                      :value="marca._id"
+                    >
+                      {{ marca.nombre_marca }}
+                    </option>
+                  </select>
                 </div>
               </div>
               <div class="form-row">
@@ -177,6 +222,24 @@
                       :value="segmento._id"
                     >
                       {{ segmento.nombre_segmento }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="input-group">
+                  <label>Centro Comercial</label>
+                  <select v-model="locatario.centroComercial" required :disabled="cargandoCentrosComercialesLocatario">
+                    <option value="">Seleccionar...</option>
+                    <option v-if="cargandoCentrosComercialesLocatario" disabled value="">
+                      Cargando centros comerciales...
+                    </option>
+                    <option
+                      v-for="centro in centrosComercialesLocatario"
+                      :key="centro._id"
+                      :value="centro._id"
+                    >
+                      {{ centro.nombre_cc }}
                     </option>
                   </select>
                 </div>
@@ -479,8 +542,8 @@
               <div class="form-row">
                 <div class="input-group">
                   <label>Rol</label>
-                  <select v-model="propietarioSistema.rol" required>
-                    <option value="propietario_sistema">Propietario_Sistema</option>
+                  <select v-model="propietarioSistema.rol" required disabled>
+                    <option value="propietario_sistema">Propietario del Sistema</option>
                   </select>
                 </div>
               </div>
@@ -678,7 +741,7 @@
                   <input
                     v-model="centroComercial.correoElectronico"
                     type="email"
-                    maxlength="20"
+                    maxlength="100"
                   />
                 </div>
               </div>
@@ -702,15 +765,6 @@
                 </div>
               </div>
 
-              <div class="form-row">
-                <div class="input-group checkbox-group">
-                  <label class="checkbox-label">
-                    <input type="checkbox" v-model="centroComercial.activo" />
-                    Activo
-                  </label>
-                </div>
-              </div>
-
               <div class="form-actions">
                 <button type="submit" class="btn-primary">Guardar</button>
                 <button
@@ -720,6 +774,15 @@
                 >
                   Cancelar
                 </button>
+              </div>
+
+              <div class="form-row">
+                <div class="input-group checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" v-model="centroComercial.activo" />
+                    Activo
+                  </label>
+                </div>
               </div>
             </form>
           </div>
@@ -900,6 +963,17 @@
 
 <script>
 const API_DOMAIN = 'https://registro-ventas-cc-api.vercel.app';
+const SESSION_AUTH_KEYS = [
+  'usuario._id',
+  'usuario.rol',
+  'usuario.nombre_completo',
+  'usuario.correo',
+  'centroComercial._id',
+  'centroComercial.nombre_cc',
+  'registrador._id',
+  'registrador._nombre_completo',
+  'token'
+];
 
 export default {
   name: 'App',
@@ -919,11 +993,16 @@ export default {
         nombreEmpresa: '',
         nitLocatario: '',
         nombreMarca: '',
+        centroComercial: '',
         segmento: '',
         activo: true
       },
       segmentos: [],
       cargandoSegmentos: false,
+      marcas: [],
+      cargandoMarcas: false,
+      centrosComercialesLocatario: [],
+      cargandoCentrosComercialesLocatario: false,
       tipoRegistrador: '',
       centroComercialSeleccionado: '',
       locatarioSeleccionado: '',
@@ -995,7 +1074,145 @@ export default {
     }    
   },
   methods: {
-      async login() {
+    obtenerRolActual() {
+      return this.usuarioSesion?.rol || sessionStorage.getItem('usuario.rol') || '';
+    },
+
+    esPropietarioSistema() {
+      const rol = this.obtenerRolActual();
+      return rol === 'propietario_sistemas' || rol === 'propietario_sistema';
+    },
+
+    esUsuarioRegistrador() {
+      return this.obtenerRolActual() === 'usuario_registrador';
+    },
+
+    esAdministradorCentroComercial() {
+      return this.obtenerRolActual() === 'administrador_centro_comercial';
+    },
+
+    puedeAccederOpcion(opcion) {
+      if (this.esPropietarioSistema()) {
+        return [
+          'registro-administradores',
+          'registro-centro-comercial',
+          'registro-locatarios',
+          'registro-usuario',
+          'parametros-venta',
+          'parametros-seguridad',
+          'parametros-grupo',
+          'parametros-centro-comercial',
+          'salir'
+        ].includes(opcion);
+      }
+
+      if (this.esUsuarioRegistrador()) {
+        return ['registro-ingresos', 'salir'].includes(opcion);
+      }
+
+      if (this.esAdministradorCentroComercial()) {
+        return [
+          'registro-ingresos',
+          'cierre-mes',
+          'reporte-facturacion',
+          'registro-centro-comercial',
+          'registro-locatarios',
+          'registro-usuario',
+          'parametros-seguridad',
+          'parametros-grupo',
+          'parametros-centro-comercial',
+          'salir'
+        ].includes(opcion);
+      }
+
+      if (!this.esPropietarioSistema()) {
+        return true;
+      }
+
+      return false;
+    },
+
+    guardarSesionAutenticacion(data) {
+      const usuario = data?.usuario || {};
+      const centroComercial = data?.centroComercial || {};
+      const registrador = data?.registrador || {};
+
+      sessionStorage.setItem('token', data?.token || '');
+      sessionStorage.setItem('usuario._id', usuario._id || usuario.id || '');
+      sessionStorage.setItem('usuario.rol', usuario.rol || '');
+      sessionStorage.setItem('usuario.nombre_completo', usuario.nombre_completo || '');
+      sessionStorage.setItem('usuario.correo', usuario.correo || '');
+      sessionStorage.setItem('centroComercial._id', centroComercial._id || '');
+      sessionStorage.setItem('centroComercial.nombre_cc', centroComercial.nombre_cc || '');
+      sessionStorage.setItem('registrador._id', registrador._id || '');
+      sessionStorage.setItem(
+        'registrador._nombre_completo',
+        registrador._nombre_completo || registrador.nombre_completo || ''
+      );
+      sessionStorage.setItem('usuario', JSON.stringify(usuario));
+      sessionStorage.setItem('centroComercial', JSON.stringify(centroComercial));
+      sessionStorage.setItem('registrador', JSON.stringify(registrador));
+      this.asegurarClavesSesionAutenticacion();
+    },
+
+    asegurarClavesSesionAutenticacion() {
+      SESSION_AUTH_KEYS.forEach((key) => {
+        if (sessionStorage.getItem(key) === null) {
+          sessionStorage.setItem(key, '');
+        }
+      });
+    },
+
+    limpiarSesionAutenticacion() {
+      [
+        'token',
+        'usuario',
+        'usuario._id',
+        'usuario.rol',
+        'usuario.nombre_completo',
+        'usuario.correo',
+        'centroComercial',
+        'centroComercial._id',
+        'centroComercial.nombre_cc',
+        'registrador',
+        'registrador._id',
+        'registrador._nombre_completo'
+      ].forEach((key) => sessionStorage.removeItem(key));
+    },
+
+    restaurarSesionAutenticacion() {
+      this.asegurarClavesSesionAutenticacion();
+
+      const token = sessionStorage.getItem('token');
+      const usuarioId = sessionStorage.getItem('usuario._id');
+      const nombreCompleto = sessionStorage.getItem('usuario.nombre_completo');
+      const rol = sessionStorage.getItem('usuario.rol');
+      const correo = sessionStorage.getItem('usuario.correo');
+      const usuarioGuardado = sessionStorage.getItem('usuario');
+
+      if (!token || !usuarioId) {
+        this.limpiarSesionAutenticacion();
+        return;
+      }
+
+      try {
+        this.usuarioSesion = usuarioGuardado
+          ? JSON.parse(usuarioGuardado)
+          : {
+              _id: usuarioId,
+              rol,
+              nombre_completo: nombreCompleto,
+              correo
+            };
+        this.username = nombreCompleto || this.usuarioSesion?.nombre_completo || '';
+        this.isAuthenticated = true;
+      } catch (error) {
+        this.limpiarSesionAutenticacion();
+        this.isAuthenticated = false;
+      }
+    },
+
+    async login() {
       try {
         const response = await fetch(`${API_DOMAIN}/api/v1/login`, {
           method: 'POST',
@@ -1017,17 +1234,9 @@ export default {
         // Se asume estructura: { resultado: true/false, token: '...', usuario: {...} }
 
         if (data.resultado === true) {
-          // Guardar token en sessionStorage
-          sessionStorage.setItem('token', data.token);
-
-          // ── NUEVO: Guardar datos del usuario en sessionStorage ──
-          if (data.usuario) {
-            sessionStorage.setItem('usuario', JSON.stringify(data.usuario));
-            this.usuarioSesion = data.usuario;
-            this.username = data.usuario.nombre_completo;
-          }
-          // ────────────────────────────────────────────────────────
-
+          this.guardarSesionAutenticacion(data);
+          this.usuarioSesion = data.usuario || null;
+          this.username = data.usuario?.nombre_completo || '';
           // Permitir ingresar a la aplicación
           this.isAuthenticated = true;
           this.sidebarVisible = true;
@@ -1043,6 +1252,10 @@ export default {
     },
 
     selectMenu(content) {
+      if (!this.puedeAccederOpcion(content)) {
+        return;
+      }
+
       this.currentContent = content;
       this.showLocatarios = false;
       this.sidebarVisible = false; // ocultar menú al entrar a cualquier opción
@@ -1212,6 +1425,13 @@ export default {
         return;
       }
 
+      const usuarioRegistroId = (sessionStorage.getItem('usuario._id') || '').trim();
+
+      if (!usuarioRegistroId) {
+        alert('No se encontró usuario._id en sessionStorage para registrar la operación.');
+        return;
+      }
+
       try {
         const token = sessionStorage.getItem('token') || '';
         const bodyRegistrar = {
@@ -1219,7 +1439,8 @@ export default {
           correo: this.propietarioSistema.correo || '',
           clave: this.propietarioSistema.contrasena || '',
           rol: 'propietario_sistema',
-          estado: this.propietarioSistema.activo ? 'activo' : 'inactivo'
+          estado: this.propietarioSistema.activo ? 'activo' : 'inactivo',
+          usuario_registro: usuarioRegistroId
         };
 
         const response = await fetch(`${API_DOMAIN}/api/v1/registrar`, {
@@ -1248,14 +1469,44 @@ export default {
 
     getUsuarioActualId() {
       const usuario = this.usuarioSesion;
-      if (!usuario) return '';
+      const usuarioSesionPlano = sessionStorage.getItem('usuario._id') || '';
+      const usuarioGuardado = sessionStorage.getItem('usuario');
+      let usuarioDesdeStorage = '';
+
+      if (usuarioGuardado) {
+        try {
+          const usuarioParseado = JSON.parse(usuarioGuardado);
+          usuarioDesdeStorage =
+            usuarioParseado?._id ||
+            usuarioParseado?.id ||
+            usuarioParseado?.usuario_id ||
+            usuarioParseado?.usuarioId ||
+            '';
+        } catch (error) {
+          usuarioDesdeStorage = '';
+        }
+      }
+
+      let usuarioDesdeToken = '';
+      const token = sessionStorage.getItem('token') || '';
+      if (token && token.split('.').length === 3) {
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          usuarioDesdeToken = payload?.id || payload?._id || payload?.uid || '';
+        } catch (error) {
+          usuarioDesdeToken = '';
+        }
+      }
 
       return (
-        usuario._id ||
-        usuario.id ||
-        usuario.usuario_id ||
-        usuario.usuarioId ||
-        usuario.uid ||
+        usuario?._id ||
+        usuario?.id ||
+        usuario?.usuario_id ||
+        usuario?.usuarioId ||
+        usuario?.uid ||
+        usuarioSesionPlano ||
+        usuarioDesdeStorage ||
+        usuarioDesdeToken ||
         ''
       );
     },
@@ -1304,8 +1555,7 @@ export default {
         }
       }
 
-      // El backend exige locatario y algunos endpoints lo tipan como ObjectId.
-      // Para administrador, usar un valor de respaldo si no hay selección explícita.
+      // Para usuario registrador, usar valor de respaldo si no hay selección explícita.
       const locatarioFallbackId =
         this.locatarioSeleccionado ||
         (this.locatarios.length ? this.locatarios[0]._id : '') ||
@@ -1313,9 +1563,9 @@ export default {
 
       const locatarioPayload =
         this.usuario.rol === 'administrador_centro_comercial'
-          ? locatarioFallbackId
+          ? ''
           : (this.locatarioSeleccionado || locatarioFallbackId);
-      const usuarioRegistroId = this.getUsuarioActualId();
+      const usuarioRegistroId = (sessionStorage.getItem('usuario._id') || '').trim();
       const estadoUsuario = this.getEstadoDesdeActivo(this.usuario.activo);
 
       if (!usuarioRegistroId) {
@@ -1367,6 +1617,7 @@ export default {
           clave: this.usuario.contrasena || '',
           rol: this.usuario.rol || '',
           estado: estadoUsuario,
+          usuario_registro: usuarioRegistroId,
           // Usar la misma regla para ambos endpoints para evitar required/cast.
           locatario: locatarioPayload
         };
@@ -1580,6 +1831,10 @@ export default {
     },
 
     async showLocatariosForm() {
+      if (!this.puedeAccederOpcion('registro-locatarios')) {
+        return;
+      }
+
       this.showLocatarios = true;
       this.currentContent = null;
       this.sidebarVisible = false; // ← OCULTA MENÚ
@@ -1589,10 +1844,15 @@ export default {
         nombreEmpresa: '',
         nitLocatario: '',
         nombreMarca: '',
+        centroComercial: '',
         segmento: '',
         activo: true
       };
-      await this.cargarSegmentos();
+      await Promise.all([
+        this.cargarSegmentos(),
+        this.cargarMarcas(),
+        this.cargarCentrosComercialesLocatario()
+      ]);
     },
 
     closeLocatariosForm() {
@@ -1645,6 +1905,108 @@ export default {
       }
     },
 
+    async cargarMarcas() {
+      this.cargandoMarcas = true;
+      try {
+        const token = sessionStorage.getItem('token') || '';
+        const response = await fetch(`${API_DOMAIN}/api/v1/marcas`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          console.error('Error al cargar marcas:', response.status);
+          if (response.status === 401) {
+            alert('No autorizado. Inicia sesión nuevamente para cargar las marcas.');
+          }
+          this.marcas = [];
+          return;
+        }
+
+        const data = await response.json().catch(() => null);
+        if (!data) {
+          this.marcas = [];
+          return;
+        }
+
+        let items = [];
+        if (Array.isArray(data)) {
+          items = data;
+        } else if (data.marcas) {
+          items = data.marcas;
+        } else if (data.data) {
+          items = data.data;
+        } else {
+          items = [];
+        }
+
+        this.marcas = items.map((item) => ({
+          _id: item._id || item.id || '',
+          nombre_marca: item.nombre_marca || item.nombre || ''
+        })).filter((item) => item._id && item.nombre_marca);
+      } catch (error) {
+        console.error('Error al cargar marcas:', error);
+        this.marcas = [];
+      } finally {
+        this.cargandoMarcas = false;
+      }
+    },
+
+    async cargarCentrosComercialesLocatario() {
+      this.cargandoCentrosComercialesLocatario = true;
+      try {
+        const token = sessionStorage.getItem('token') || '';
+        const response = await fetch(`${API_DOMAIN}/api/v1/centroComerciales`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          console.error('Error al cargar centros comerciales para locatario:', response.status);
+          if (response.status === 401) {
+            alert('No autorizado. Inicia sesión nuevamente para cargar los centros comerciales.');
+          }
+          this.centrosComercialesLocatario = [];
+          return;
+        }
+
+        const data = await response.json().catch(() => null);
+        if (!data) {
+          this.centrosComercialesLocatario = [];
+          return;
+        }
+
+        let items = [];
+        if (Array.isArray(data)) {
+          items = data;
+        } else if (data.centroComerciales) {
+          items = data.centroComerciales;
+        } else if (data.data) {
+          items = data.data;
+        } else {
+          items = [];
+        }
+
+        this.centrosComercialesLocatario = items
+          .map((item) => ({
+            _id: item._id || item.id || '',
+            nombre_cc: item.nombre_cc || item.nombre || item.nombre_marca || ''
+          }))
+          .filter((item) => item._id && item.nombre_cc);
+      } catch (error) {
+        console.error('Error al cargar centros comerciales para locatario:', error);
+        this.centrosComercialesLocatario = [];
+      } finally {
+        this.cargandoCentrosComercialesLocatario = false;
+      }
+    },
+
     async guardarLocatario() {
       // Validación mínima previa, puedes ampliarla si quieres
       if (!this.locatario.numeroLocal || !this.locatario.nombreEmpresa || !this.locatario.nitLocatario) {
@@ -1657,8 +2019,8 @@ export default {
         return;
       }
 
-      const usuarioRegistroId = this.getUsuarioActualId();
-      const centroComercialContexto = this.getCentroComercialContexto();
+      const usuarioRegistroId = (sessionStorage.getItem('usuario._id') || '').trim();
+      const centroComercialContexto = this.locatario.centroComercial || this.getCentroComercialContexto();
 
       if (!usuarioRegistroId) {
         alert('No se pudo identificar el usuario en sesión para registrar la operación.');
@@ -1726,7 +2088,7 @@ export default {
         return;
       }
 
-      const usuarioRegistroId = this.getUsuarioActualId();
+      const usuarioRegistroId = (sessionStorage.getItem('usuario._id') || '').trim();
       if (!usuarioRegistroId) {
         alert('No se pudo identificar el usuario en sesión para registrar la operación.');
         return;
@@ -1811,15 +2173,19 @@ export default {
     },   
 
     confirmarSalir() {
+      if (!this.puedeAccederOpcion('salir')) {
+        return;
+      }
+
       if (confirm('¿Desea salir de la aplicación?')) {
         this.isAuthenticated = false;
+        this.usuarioSesion = null;
         this.username = '';
         this.password = '';
         this.showLocatarios = false;
         this.currentContent = null;
         this.sidebarVisible = true; // ← ESTADO POR DEFECTO
-        sessionStorage.removeItem('token'); // ← limpia token
-        sessionStorage.removeItem('usuario');
+        this.limpiarSesionAutenticacion();
       }
     }
   },
@@ -1831,23 +2197,7 @@ export default {
     }
   },
   mounted() {
-    const token = sessionStorage.getItem('token');
-    const usuarioGuardado = sessionStorage.getItem('usuario');
-
-    if (!token || !usuarioGuardado) {
-      sessionStorage.removeItem('usuario');
-      return;
-    }
-
-    try {
-      this.usuarioSesion = JSON.parse(usuarioGuardado);
-      this.username = this.usuarioSesion?.nombre_completo || '';
-      this.isAuthenticated = true;
-    } catch (error) {
-      sessionStorage.removeItem('usuario');
-      sessionStorage.removeItem('token');
-      this.isAuthenticated = false;
-    }
+    this.restaurarSesionAutenticacion();
   }
 }
 </script>
@@ -2061,6 +2411,19 @@ body {
   transform: translateX(4px);
 }
 
+.menu-item-disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+  pointer-events: auto;
+}
+
+.submenu li.menu-item-disabled:hover,
+.menu-salir.menu-item-disabled:hover {
+  background: transparent !important;
+  color: #6c757d !important;
+  transform: none;
+}
+
 .icon {
   margin-right: 12px;
   font-size: 18px;
@@ -2083,6 +2446,12 @@ body {
 
 .menu-salir:hover {
   background: #fef2f2 !important;
+}
+
+.menu-salir.menu-item-disabled {
+  background: #f8f9fa;
+  border-color: #e9ecef;
+  color: #6c757d !important;
 }
 
 /* Contenido principal */
